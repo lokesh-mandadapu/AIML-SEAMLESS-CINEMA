@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Booking - Seamless Cinema</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="booking.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- HEADER -->
+    <header class="header">
+        <nav class="navbar">
+            <div class="container">
+                <div class="nav-wrapper">
+                    <div class="logo">
+                        <a href="index.html" style="text-decoration: none; color: inherit;">
+                            <h1>Seamless Cinema</h1>
+                        </a>
+                    </div>
+                    <ul class="nav-menu">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="index.html#features">Features</a></li>
+                        <li><a href="index.html#ai-technology">AI Technology</a></li>
+                        <li><a href="booking.html" class="cta-nav">Book Now</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- AI TOGGLE SWITCH -->
+    <div class="ai-toggle-container">
+        <div class="ai-toggle">
+            <span class="toggle-label">AI Features</span>
+            <label class="switch">
+                <input type="checkbox" id="aiToggle" checked>
+                <span class="slider"></span>
+            </label>
+            <span class="toggle-status" id="aiStatus">ON</span>
+        </div>
+    </div>
+
+    <!-- BOOKING CONTAINER -->
+    <div class="booking-container">
+        <!-- STEP 1: MOVIE SELECTION -->
+        <section id="step1" class="booking-step active">
+            <div class="container">
+                <h2 class="step-title">Step 1: Select Your Movie</h2>
+                <div class="movies-grid" id="moviesGrid">
+                    <div class="movie-option" data-movie="Salaar" data-genre="Action/Drama">
+                        <div class="movie-poster-large">
+                            <div class="poster-placeholder">Salaar</div>
+                        </div>
+                        <h3>Salaar</h3>
+                        <p class="movie-genre">Action/Drama</p>
+                        <button class="select-movie-btn" onclick="selectMovie('Salaar')">Select</button>
+                    </div>
+                    <div class="movie-option" data-movie="Animal" data-genre="Action/Thriller">
+                        <div class="movie-poster-large">
+                            <div class="poster-placeholder">Animal</div>
+                        </div>
+                        <h3>Animal</h3>
+                        <p class="movie-genre">Action/Thriller</p>
+                        <button class="select-movie-btn" onclick="selectMovie('Animal')">Select</button>
+                    </div>
+                    <div class="movie-option" data-movie="Pushpa 2" data-genre="Action/Crime">
+                        <div class="movie-poster-large">
+                            <div class="poster-placeholder">Pushpa 2</div>
+                        </div>
+                        <h3>Pushpa 2</h3>
+                        <p class="movie-genre">Action/Crime</p>
+                        <button class="select-movie-btn" onclick="selectMovie('Pushpa 2')">Select</button>
+                    </div>
+                    <div class="movie-option" data-movie="Jawan" data-genre="Action/Thriller">
+                        <div class="movie-poster-large">
+                            <div class="poster-placeholder">Jawan</div>
+                        </div>
+                        <h3>Jawan</h3>
+                        <p class="movie-genre">Action/Thriller</p>
+                        <button class="select-movie-btn" onclick="selectMovie('Jawan')">Select</button>
+                    </div>
+                    <div class="movie-option" data-movie="Pathaan" data-genre="Action/Spy">
+                        <div class="movie-poster-large">
+                            <div class="poster-placeholder">Pathaan</div>
+                        </div>
+                        <h3>Pathaan</h3>
+                        <p class="movie-genre">Action/Spy</p>
+                        <button class="select-movie-btn" onclick="selectMovie('Pathaan')">Select</button>
+                    </div>
+                </div>
+
+                <!-- AI RECOMMENDATIONS PANEL -->
+                <div id="aiRecommendations" class="ai-recommendations-panel hidden">
+                    <h3 class="ai-panel-title">🎯 AI Recommendation</h3>
+                    <p class="ai-panel-subtitle">Because you selected <span id="selectedMovieName"></span>, you might also like:</p>
+                    <div class="recommendations-list" id="recommendationsList"></div>
+                </div>
+
+                <!-- MOVIE DETAILS PANEL -->
+                <div id="movieDetails" class="movie-details-panel hidden">
+                    <h3>Movie Details</h3>
+                    <div class="details-content" id="detailsContent"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 2: SHOWTIME SELECTION -->
+        <section id="step2" class="booking-step">
+            <div class="container">
+                <h2 class="step-title">Step 2: Choose Showtime</h2>
+                <div class="selected-movie-banner">
+                    <span>Selected: <strong id="selectedMovieBanner"></strong></span>
+                </div>
+                
+                <div class="date-picker-section">
+                    <h3>Select Date</h3>
+                    <div class="date-options" id="dateOptions"></div>
+                </div>
+
+                <div class="showtime-section">
+                    <h3>Available Showtimes</h3>
+                    <p class="ai-pricing-note">💡 Prices vary based on demand prediction using XGBoost algorithm</p>
+                    <div class="showtime-grid" id="showtimeGrid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 3: SEAT SELECTION -->
+        <section id="step3" class="booking-step">
+            <div class="container">
+                <h2 class="step-title">Step 3: Choose Your Seats</h2>
+                <div class="booking-summary-bar">
+                    <div class="summary-item">
+                        <span class="summary-label">Movie:</span>
+                        <span id="summaryMovie">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Showtime:</span>
+                        <span id="summaryShowtime">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Date:</span>
+                        <span id="summaryDate">-</span>
+                    </div>
+                </div>
+
+                <div class="seat-selection-controls">
+                    <button class="btn-ai-suggest" id="aiSuggestSeats" onclick="suggestBestSeats()">
+                        💺 Suggest Best Seats (AI)
+                    </button>
+                    <div class="seat-legend">
+                        <div class="legend-item">
+                            <span class="seat-sample available"></span>
+                            <span>Available</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="seat-sample selected"></span>
+                            <span>Selected</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="seat-sample ai-suggested"></span>
+                            <span>AI Suggested</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="seat-sample occupied"></span>
+                            <span>Occupied</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="seat-sample premium"></span>
+                            <span>Premium Zone</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cinema-screen">
+                    <div class="screen-label">SCREEN</div>
+                </div>
+
+                <div class="seat-map-container">
+                    <div class="seat-zones">
+                        <div class="zone-label">Premium Viewing Zone</div>
+                        <div class="zone-label">Comfort Zone</div>
+                        <div class="zone-label">Value Zone</div>
+                    </div>
+                    <div class="seat-map" id="seatMap"></div>
+                </div>
+
+                <div class="ai-seat-explanation" id="aiSeatExplanation" style="display: none;">
+                    <h4>🧠 AI Seat Analysis</h4>
+                    <p><strong>Algorithm:</strong> K-Means Clustering</p>
+                    <p><strong>Analysis:</strong> Based on 50,000+ past bookings, viewing angles, exit proximity, and user ratings</p>
+                </div>
+
+                <div class="selected-seats-display">
+                    <h4>Selected Seats: <span id="selectedSeatsCount">0</span></h4>
+                    <div id="selectedSeatsList"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 4: BOOKING CONFIRMATION -->
+        <section id="step4" class="booking-step">
+            <div class="container">
+                <h2 class="step-title">Step 4: Confirm Booking</h2>
+                
+                <div class="booking-summary-card">
+                    <h3>Booking Summary</h3>
+                    <div class="summary-details">
+                        <div class="summary-row">
+                            <span>Movie:</span>
+                            <span id="confirmMovie">-</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Showtime:</span>
+                            <span id="confirmShowtime">-</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Date:</span>
+                            <span id="confirmDate">-</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Seats:</span>
+                            <span id="confirmSeats">-</span>
+                        </div>
+                    </div>
+
+                    <div class="pricing-breakdown">
+                        <h4>Price Breakdown</h4>
+                        <div class="price-row">
+                            <span>Base Price:</span>
+                            <span id="basePrice">₹0</span>
+                        </div>
+                        <div class="price-row" id="aiPremiumRow" style="display: none;">
+                            <span>AI Suggested Seat Premium:</span>
+                            <span id="aiPremium">₹0</span>
+                        </div>
+                        <div class="price-row total">
+                            <span>Total:</span>
+                            <span id="totalPrice">₹0</span>
+                        </div>
+                    </div>
+
+                    <div id="aiConfirmationMessage" class="ai-confirmation-message"></div>
+                </div>
+
+                <button class="btn-confirm-booking" onclick="confirmBooking()">Confirm Booking</button>
+            </div>
+        </section>
+
+        <!-- BOOKING SUCCESS PAGE -->
+        <section id="bookingSuccess" class="booking-step">
+            <div class="container">
+                <div class="success-container">
+                    <div class="success-icon">🎉</div>
+                    <h2>Your Smart Cinema Experience is Booked!</h2>
+                    
+                    <div class="ticket-display">
+                        <div class="ticket-header">
+                            <h3 id="ticketMovie">Salaar</h3>
+                            <div class="ticket-qr">
+                                <div class="qr-code-placeholder">
+                                    <div class="qr-grid"></div>
+                                </div>
+                                <p>Scan for Entry</p>
+                            </div>
+                        </div>
+                        <div class="ticket-details">
+                            <div class="ticket-row">
+                                <span>Showtime:</span>
+                                <span id="ticketShowtime">-</span>
+                            </div>
+                            <div class="ticket-row">
+                                <span>Seats:</span>
+                                <span id="ticketSeats">-</span>
+                            </div>
+                            <div class="ticket-row">
+                                <span>Cinema:</span>
+                                <span>PVR Forum Mall</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ai-features-used">
+                        <h4>AI Features Used</h4>
+                        <div class="badges-container">
+                            <span class="ai-badge">🎯 Personalized Recommendation</span>
+                            <span class="ai-badge">💰 Dynamic Pricing</span>
+                            <span class="ai-badge">💺 Smart Seat Selection</span>
+                        </div>
+                    </div>
+
+                    <div class="post-booking-actions">
+                        <button class="btn-action" onclick="rateRecommendation()">Rate AI Recommendation</button>
+                        <button class="btn-action" onclick="setAlerts()">Set Alerts for Similar Movies</button>
+                        <button class="btn-action" onclick="shareExperience()">Share Your Experience</button>
+                    </div>
+
+                    <div class="cta-section">
+                        <a href="booking.html" class="btn-primary">Book Another Movie</a>
+                        <a href="index.html" class="btn-secondary">Back to Home</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- AI DEMONSTRATION PANEL (Sidebar) -->
+    <div class="ai-demo-panel" id="aiDemoPanel">
+        <div class="ai-panel-header">
+            <h3>🧠 AI Insights</h3>
+            <button class="close-panel" onclick="toggleAIPanel()">×</button>
+        </div>
+        <div class="ai-insights-content">
+            <div class="insight-card">
+                <div class="insight-label">Personalization Score</div>
+                <div class="insight-value" id="personalizationScore">88%</div>
+                <div class="insight-desc">Based on your movie history</div>
+            </div>
+            <div class="insight-card">
+                <div class="insight-label">Demand Prediction</div>
+                <div class="insight-value" id="demandPrediction">HIGH</div>
+                <div class="insight-desc">For this showtime</div>
+            </div>
+            <div class="insight-card">
+                <div class="insight-label">Seat Quality Score</div>
+                <div class="insight-value" id="seatQualityScore">-</div>
+                <div class="insight-desc">For selected seats</div>
+            </div>
+            <div class="insight-card">
+                <div class="insight-label">Similar Users</div>
+                <div class="insight-value" id="similarUsers">-</div>
+                <div class="insight-desc">With your preferences</div>
+            </div>
+        </div>
+
+        <div class="ai-explanation-cards">
+            <div class="explanation-card">
+                <h4>How we predicted you'll love this movie</h4>
+                <p><strong>Algorithm:</strong> Collaborative Filtering</p>
+                <p><strong>Data:</strong> 10,000+ user preferences analyzed</p>
+            </div>
+            <div class="explanation-card">
+                <h4>Why this pricing is optimal</h4>
+                <p><strong>Algorithm:</strong> XGBoost Regression</p>
+                <p><strong>Factors:</strong> Day, time, movie popularity, historical data</p>
+            </div>
+            <div class="explanation-card">
+                <h4>Why these seats are recommended</h4>
+                <p><strong>Algorithm:</strong> K-Means Clustering</p>
+                <p><strong>Analysis:</strong> Viewing angles, exit proximity, past user ratings</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI PANEL TOGGLE BUTTON -->
+    <button class="ai-panel-toggle" onclick="toggleAIPanel()" id="aiPanelToggle">
+        🧠 AI Insights
+    </button>
+
+    <!-- LOADING OVERLAY -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>AI Processing...</p>
+        </div>
+    </div>
+
+    <script src="booking.js"></script>
+</body>
+</html>
+
